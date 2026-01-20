@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fear Free">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#14b8a6">
+  <meta name="description" content="Overcome arachnophobia with gentle exposure therapy and relaxation techniques">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%2314b8a6' width='100' height='100' rx='20'/><text x='50' y='68' text-anchor='middle' font-size='50'>🦋</text></svg>">
+  <title>Fear Free - Arachnophobia Recovery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overscroll-behavior: none; overflow: hidden; height: 100%; background: linear-gradient(to bottom, #eff6ff, #ecfdf5); }
+    #root { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .safe-area-top { padding-top: env(safe-area-inset-top, 20px); }
+    .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom, 20px); }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    @keyframes pulse-gentle { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+    @keyframes breathe-in { from { transform: scale(1); } to { transform: scale(1.25); } }
+    @keyframes breathe-out { from { transform: scale(1.25); } to { transform: scale(1); } }
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .pulse-gentle { animation: pulse-gentle 2s ease-in-out infinite; }
+    .breathe-in { animation: breathe-in 4s ease-in-out forwards; }
+    .breathe-out { animation: breathe-out 4s ease-in-out forwards; }
+    .breathe-hold { transform: scale(1.25); }
+    button:active { transform: scale(0.97); opacity: 0.9; }
+    .install-banner { background: linear-gradient(135deg, #14b8a6 0%, #3b82f6 100%); color: white; padding: 16px; text-align: center; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+    // ==================== CARTOON SPIDER COMPONENTS ====================
+    const CartoonSpider1 = ({ size = 60 }) => (
+      <svg width={size} height={size} viewBox="0 0 100 100">
+        <ellipse cx="50" cy="55" rx="25" ry="20" fill="#9C7B5C" />
+        <circle cx="50" cy="35" r="18" fill="#9C7B5C" />
+        <circle cx="42" cy="30" r="7" fill="white" />
+        <circle cx="58" cy="30" r="7" fill="white" />
+        <circle cx="42" cy="30" r="4" fill="#333" />
+        <circle cx="58" cy="30" r="4" fill="#333" />
+        <circle cx="44" cy="28" r="2" fill="white" />
+        <circle cx="60" cy="28" r="2" fill="white" />
+        <path d="M40 42 Q50 50 60 42" stroke="#333" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <circle cx="38" cy="50" r="5" fill="#FFB6C1" opacity="0.6" />
+        <circle cx="62" cy="50" r="5" fill="#FFB6C1" opacity="0.6" />
+        <path d="M25 40 Q5 25 0 10" stroke="#9C7B5C" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M75 40 Q95 25 100 10" stroke="#9C7B5C" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M28 55 Q5 55 -5 45" stroke="#9C7B5C" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M72 55 Q95 55 105 45" stroke="#9C7B5C" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M30 68 Q10 80 0 95" stroke="#9C7B5C" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M70 68 Q90 80 100 95" stroke="#9C7B5C" strokeWidth="5" fill="none" strokeLinecap="round" />
+      </svg>
+    );
+
+    const CartoonSpider2 = ({ size = 60 }) => (
+      <svg width={size} height={size} viewBox="0 0 100 100">
+        <ellipse cx="50" cy="58" rx="22" ry="18" fill="#8B7355" />
+        <circle cx="50" cy="35" r="16" fill="#8B7355" />
+        <circle cx="43" cy="32" r="5" fill="white" />
+        <circle cx="57" cy="32" r="5" fill="white" />
+        <circle cx="43" cy="32" r="2.5" fill="#333" />
+        <circle cx="57" cy="32" r="2.5" fill="#333" />
+        <path d="M42 42 Q50 46 58 42" stroke="#333" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path d="M25 38 Q8 25 2 10" stroke="#8B7355" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M75 38 Q92 25 98 10" stroke="#8B7355" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M28 50 Q8 50 -2 42" stroke="#8B7355" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M72 50 Q92 50 102 42" stroke="#8B7355" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M30 62 Q12 72 2 88" stroke="#8B7355" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M70 62 Q88 72 98 88" stroke="#8B7355" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M38 72 Q28 88 22 100" stroke="#8B7355" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M62 72 Q72 88 78 100" stroke="#8B7355" strokeWidth="4" fill="none" strokeLinecap="round" />
+      </svg>
+    );
+
+    // ==================== SPIDER IMAGES (Levels 5-8) ====================
+    // You can replace these with your own images by uploading to GitHub
+    // Name them: level5.png, level6.png, level7.png, level8.png
+    const spiderImages = [
+      "./level5.png",   // Level 5 - First real image
+      "./level6.png",   // Level 6
+      "./level7.png",   // Level 7
+      "./level8.png",   // Level 8
+    ];
+
+    // ==================== SPIDER VIDEOS (Levels 9-10) ====================
+    // Upload your MP4 videos to GitHub and name them: level9.mp4, level10.mp4
+    const spiderVideos = [
+      "./level9.mp4",   // Level 9 - First video
+      "./level10.mp4",  // Level 10 - Final level video
+    ];
+
+    // Image component with loading state
+    const SpiderImage = ({ src, size, blur }) => {
+      const [loaded, setLoaded] = useState(false);
+      const [error, setError] = useState(false);
+
+      return (
+        <div className="relative flex items-center justify-center" style={{ minHeight: size }}>
+          {!loaded && !error && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-500"></div>
+            </div>
+          )}
+          {error ? (
+            <div className="text-center text-gray-400 p-4">
+              <p className="text-4xl mb-2">🖼️</p>
+              <p className="text-sm">Image not found</p>
+              <p className="text-xs mt-1">Upload level{5 + spiderImages.indexOf(src)}.png</p>
+            </div>
+          ) : (
+            <img
+              src={src}
+              alt="Spider"
+              className="rounded-lg shadow-md object-cover"
+              style={{
+                filter: `blur(${blur}px)`,
+                maxWidth: size,
+                maxHeight: size,
+                opacity: loaded ? 1 : 0,
+                transition: 'opacity 0.3s ease'
+              }}
+              onLoad={() => setLoaded(true)}
+              onError={() => setError(true)}
+            />
+          )}
+        </div>
+      );
+    };
+
+    // Video component with loading state
+    const SpiderVideo = ({ src, size }) => {
+      const [error, setError] = useState(false);
+      const videoNum = src.includes('level9') ? 9 : 10;
+
+      if (error) {
+        return (
+          <div className="text-center text-gray-400 p-4">
+            <p className="text-4xl mb-2">🎬</p>
+            <p className="text-sm">Video not found</p>
+            <p className="text-xs mt-1">Upload level{videoNum}.mp4</p>
+          </div>
+        );
+      }
+
+      return (
+        <video
+          src={src}
+          style={{ width: size, maxWidth: '100%' }}
+          controls
+          loop
+          muted
+          playsInline
+          className="rounded-lg shadow-md"
+          onError={() => setError(true)}
+        >
+          Video not supported
+        </video>
+      );
+    };
+
+    // ==================== DATA ====================
+    const spiderFacts = [
+      "Most spiders are harmless to humans and actually help control insect populations.",
+      "Spiders are more afraid of you than you are of them - they see humans as predators.",
+      "Only about 25 spider species (out of 45,000+) have venom that can affect humans.",
+      "Spiders have been on Earth for over 380 million years - they're survivors!",
+      "A spider's silk is stronger than steel of the same thickness.",
+      "Most house spiders cannot survive outdoors - they've adapted to indoor life.",
+      "Spiders don't want to bite you - it wastes their precious venom.",
+      "The average home has about 20-60 spiders, quietly keeping pests away.",
+      "Jumping spiders have excellent vision and are known for their curious behavior.",
+      "Spiders kill an estimated 400-800 million tons of insects per year globally.",
+    ];
+
+    const exposureLevels = [
+      { level: 1, name: "Word Only", type: "text", tips: "Just a word - completely harmless." },
+      { level: 2, name: "Emoji", type: "emoji", tips: "A tiny symbol, nothing more." },
+      { level: 3, name: "Happy Cartoon", type: "cartoon", component: CartoonSpider1, tips: "A smiling, friendly cartoon!" },
+      { level: 4, name: "Cute Cartoon", type: "cartoon", component: CartoonSpider2, tips: "Still cartoonish with a face." },
+      { level: 5, name: "First Image", type: "image", imageIndex: 0, blur: 5, tips: "Your first real image - use blur to ease in." },
+      { level: 6, name: "Clearer Image", type: "image", imageIndex: 1, blur: 3, tips: "Getting clearer - you're doing great!" },
+      { level: 7, name: "Detailed Image", type: "image", imageIndex: 2, blur: 1, tips: "More detail now - stay calm." },
+      { level: 8, name: "Clear Image", type: "image", imageIndex: 3, blur: 0, tips: "Full clarity - you're brave!" },
+      { level: 9, name: "First Video", type: "video", videoIndex: 0, tips: "Movement! You're almost there!" },
+      { level: 10, name: "Final Video", type: "video", videoIndex: 1, tips: "Final level - you conquered your fear! 🎉" },
+    ];
+
+    const relaxationTechniques = [
+      { id: 'breathing', name: '4-4-4 Breathing', icon: '🌬️', color: 'from-indigo-400 to-purple-500', bgColor: 'from-indigo-50 to-purple-50' },
+      { id: 'grounding', name: '5-4-3-2-1 Grounding', icon: '🌍', color: 'from-green-400 to-teal-500', bgColor: 'from-green-50 to-teal-50' },
+      { id: 'muscle', name: 'Muscle Relaxation', icon: '💪', color: 'from-orange-400 to-red-500', bgColor: 'from-orange-50 to-red-50' },
+      { id: 'visualization', name: 'Safe Place', icon: '🏝️', color: 'from-cyan-400 to-blue-500', bgColor: 'from-cyan-50 to-blue-50' },
+      { id: 'affirmations', name: 'Affirmations', icon: '💚', color: 'from-emerald-400 to-green-500', bgColor: 'from-emerald-50 to-green-50' },
+    ];
+
+    const groundingSenses = [
+      { sense: 'SEE', count: 5, prompt: 'Name 5 things you can SEE', color: 'bg-blue-100 text-blue-700' },
+      { sense: 'TOUCH', count: 4, prompt: 'Name 4 things you can TOUCH', color: 'bg-green-100 text-green-700' },
+      { sense: 'HEAR', count: 3, prompt: 'Name 3 things you can HEAR', color: 'bg-yellow-100 text-yellow-700' },
+      { sense: 'SMELL', count: 2, prompt: 'Name 2 things you can SMELL', color: 'bg-orange-100 text-orange-700' },
+      { sense: 'TASTE', count: 1, prompt: 'Name 1 thing you can TASTE', color: 'bg-red-100 text-red-700' },
+    ];
+
+    const muscleGroups = [
+      { name: 'Hands & Arms', instruction: 'Make tight fists' },
+      { name: 'Shoulders', instruction: 'Raise to ears' },
+      { name: 'Face', instruction: 'Scrunch tightly' },
+      { name: 'Chest', instruction: 'Deep breath, hold' },
+      { name: 'Stomach', instruction: 'Tense abs' },
+      { name: 'Legs', instruction: 'Tense thighs' },
+      { name: 'Feet', instruction: 'Curl toes' },
+    ];
+
+    const visualizationScenes = [
+      { name: 'Beach', description: 'Warm sand, gentle waves, soft breeze...', emoji: '🏖️' },
+      { name: 'Forest', description: 'Tall trees, birds singing, fresh air...', emoji: '🌲' },
+      { name: 'Mountain', description: 'Soft grass, wildflowers, peaceful...', emoji: '🏔️' },
+      { name: 'Cozy Room', description: 'Warm blanket, fireplace, rain outside...', emoji: '🏠' },
+    ];
+
+    const affirmations = [
+      "I am safe in this moment.",
+      "This feeling will pass.",
+      "I am stronger than my fears.",
+      "My anxiety does not control me.",
+      "This is just a picture.",
+      "I am making progress.",
+      "Each breath makes me calmer.",
+      "I am brave for facing this.",
+    ];
+
+    // ==================== MAIN APP ====================
+    function App() {
+      const [view, setView] = useState('home');
+      const [level, setLevel] = useState(1);
+      const [maxLevel, setMaxLevel] = useState(() => { try { return parseInt(localStorage.getItem('ff_maxLevel')) || 1; } catch { return 1; } });
+      const [ratings, setRatings] = useState(() => { try { return JSON.parse(localStorage.getItem('ff_ratings')) || []; } catch { return []; } });
+      const [showSpider, setShowSpider] = useState(false);
+      const [spiderSize, setSpiderSize] = useState(70);
+      const [imageBlur, setImageBlur] = useState(10);
+      const [sessionActive, setSessionActive] = useState(false);
+      const [showCongrats, setShowCongrats] = useState(false);
+      const [factIndex, setFactIndex] = useState(0);
+      const [showInstall, setShowInstall] = useState(!isStandalone && isIOS);
+
+      const [technique, setTechnique] = useState(null);
+      const [breathPhase, setBreathPhase] = useState('idle');
+      const [breathCount, setBreathCount] = useState(0);
+      const [groundStep, setGroundStep] = useState(0);
+      const [groundActive, setGroundActive] = useState(false);
+      const [muscleStep, setMuscleStep] = useState(0);
+      const [musclePhase, setMusclePhase] = useState('idle');
+      const [sceneIndex, setSceneIndex] = useState(0);
+      const [affirmIndex, setAffirmIndex] = useState(0);
+
+      const breathRef = useRef(null);
+      const muscleRef = useRef(null);
+
+      const totalLevels = 10;
+
+      useEffect(() => { try { localStorage.setItem('ff_maxLevel', maxLevel.toString()); } catch {} }, [maxLevel]);
+      useEffect(() => { try { localStorage.setItem('ff_ratings', JSON.stringify(ratings)); } catch {} }, [ratings]);
+      useEffect(() => { const cfg = exposureLevels[level - 1]; if (cfg.blur !== undefined) setImageBlur(cfg.blur); }, [level]);
+
+      const startBreathing = () => {
+        setBreathPhase('inhale'); setBreathCount(0);
+        let phase = 'inhale', count = 0;
+        breathRef.current = setInterval(() => {
+          if (phase === 'inhale') { phase = 'hold'; setBreathPhase('hold'); }
+          else if (phase === 'hold') { phase = 'exhale'; setBreathPhase('exhale'); }
+          else { count++; setBreathCount(count); if (count >= 5) { clearInterval(breathRef.current); setBreathPhase('complete'); } else { phase = 'inhale'; setBreathPhase('inhale'); } }
+        }, 4000);
+      };
+      const stopBreathing = () => { if (breathRef.current) clearInterval(breathRef.current); setBreathPhase('idle'); };
+
+      const startMuscle = () => { setMuscleStep(0); setMusclePhase('tense'); runMuscle(0); };
+      const runMuscle = (step) => {
+        if (step >= muscleGroups.length) { setMusclePhase('complete'); return; }
+        setMuscleStep(step); setMusclePhase('tense');
+        muscleRef.current = setTimeout(() => { setMusclePhase('release'); muscleRef.current = setTimeout(() => { setMusclePhase('rest'); muscleRef.current = setTimeout(() => runMuscle(step + 1), 3000); }, 5000); }, 5000);
+      };
+      const stopMuscle = () => { if (muscleRef.current) clearTimeout(muscleRef.current); setMusclePhase('idle'); setMuscleStep(0); };
+
+      useEffect(() => () => { if (breathRef.current) clearInterval(breathRef.current); if (muscleRef.current) clearTimeout(muscleRef.current); }, []);
+
+      const recordAnxiety = (rating) => {
+        setRatings([...ratings, { level, rating, time: Date.now() }]);
+        if (rating <= 3 && level < totalLevels) {
+          setShowCongrats(true);
+          setTimeout(() => { setShowCongrats(false); const next = level + 1; setLevel(next); setShowSpider(false); if (next > maxLevel) setMaxLevel(next); }, 1500);
+        } else if (rating <= 3 && level === totalLevels) {
+          setShowCongrats(true);
+          setTimeout(() => { setShowCongrats(false); }, 2000);
+        }
+      };
+
+      const renderSpiderContent = () => {
+        const cfg = exposureLevels[level - 1];
+        if (cfg.type === 'text') return <p className="text-3xl font-light text-gray-600">Spider</p>;
+        if (cfg.type === 'emoji') return <span style={{ fontSize: spiderSize }}>🕷️</span>;
+        if (cfg.type === 'cartoon') { const C = cfg.component; return <C size={spiderSize} />; }
+        if (cfg.type === 'image') {
+          return (
+            <div className="relative">
+              <SpiderImage
+                src={spiderImages[cfg.imageIndex]}
+                size={spiderSize * 2.5}
+                blur={imageBlur}
+              />
+              {cfg.blur > 0 && (
+                <div className="text-xs text-gray-400 mt-2 text-center">Use slider to reduce blur</div>
+              )}
+            </div>
+          );
+        }
+        if (cfg.type === 'video') {
+          return <SpiderVideo src={spiderVideos[cfg.videoIndex]} size={spiderSize * 3} />;
+        }
+        return null;
+      };
+
+      const InstallBanner = () => (
+        <div className="install-banner safe-area-top">
+          <div className="font-medium mb-1">📲 Add to Home Screen</div>
+          <div className="text-xs opacity-90">Tap Share → "Add to Home Screen"</div>
+          <button onClick={() => setShowInstall(false)} className="mt-2 text-xs underline opacity-75">Dismiss</button>
+        </div>
+      );
+
+      const Home = () => (
+        <div className="min-h-screen bg-gradient-to-b from-blue-50 to-green-50 p-5 safe-area-top safe-area-bottom">
+          <div className="max-w-sm mx-auto">
+            <div className="text-center mb-6 pt-2">
+              <div className="w-16 h-16 bg-gradient-to-br from-teal-400 to-blue-500 rounded-2xl mx-auto mb-3 flex items-center justify-center shadow-lg"><span className="text-2xl">🦋</span></div>
+              <h1 className="text-xl font-semibold text-gray-800">Fear Free</h1>
+              <p className="text-gray-500 text-sm">Arachnophobia Recovery</p>
+            </div>
+            <div className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-r from-teal-400 to-blue-500 rounded-full" style={{ width: `${(maxLevel / totalLevels) * 100}%` }} /></div>
+                <span className="text-sm font-medium text-gray-600">{maxLevel}/{totalLevels}</span>
+              </div>
+              <p className="text-xs text-gray-400">{maxLevel === totalLevels ? "🎉 All levels complete!" : `Level ${maxLevel}: ${exposureLevels[maxLevel - 1].name}`}</p>
+            </div>
+            <div className="space-y-3">
+              <button onClick={() => { setView('exposure'); setSessionActive(true); setShowSpider(false); }} className="w-full bg-gradient-to-r from-teal-500 to-blue-500 text-white py-4 rounded-xl font-medium shadow-md">Start Session</button>
+              <button onClick={() => setView('relax')} className="w-full bg-white text-gray-700 py-4 rounded-xl font-medium shadow-sm">Relaxation</button>
+              <button onClick={() => setView('learn')} className="w-full bg-white text-gray-700 py-4 rounded-xl font-medium shadow-sm">Learn</button>
+              <button onClick={() => setView('progress')} className="w-full bg-white text-gray-700 py-4 rounded-xl font-medium shadow-sm">Progress</button>
+            </div>
+          </div>
+        </div>
+      );
+
+      const Exposure = () => {
+        const cfg = exposureLevels[level - 1];
+        const showBlurSlider = cfg.type === 'image' && showSpider;
+        return (
+          <div className="min-h-screen bg-gradient-to-b from-blue-50 to-green-50 p-5 safe-area-top safe-area-bottom">
+            <div className="max-w-sm mx-auto">
+              <button onClick={() => { setView('home'); setShowSpider(false); setSessionActive(false); }} className="text-gray-500 mb-3 text-sm">← Back</button>
+              <div className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
+                <div className="flex justify-between items-center mb-3">
+                  <h2 className="font-semibold text-gray-800">Level {level}: {cfg.name}</h2>
+                  <span className="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full">{level}/{totalLevels}</span>
+                </div>
+                <div className="bg-blue-50 rounded-xl p-3 mb-4"><p className="text-xs text-blue-700">💡 {cfg.tips}</p></div>
+                <div className="bg-gray-50 rounded-xl p-6 mb-4 flex items-center justify-center min-h-48">
+                  {showSpider ? renderSpiderContent() : <p className="text-gray-400 text-sm">Tap "Show" when ready</p>}
+                </div>
+                {showSpider && (cfg.type === 'cartoon' || cfg.type === 'image') && (
+                  <div className="mb-3"><label className="text-xs text-gray-500 mb-1 block">Size</label><input type="range" min="50" max="200" value={spiderSize} onChange={(e) => setSpiderSize(Number(e.target.value))} className="w-full h-2 bg-gray-200 rounded-lg appearance-none" /></div>
+                )}
+                {showBlurSlider && (
+                  <div className="mb-3"><label className="text-xs text-gray-500 mb-1 block">Clarity (reduce blur when ready)</label><input type="range" min="0" max="15" value={imageBlur} onChange={(e) => setImageBlur(Number(e.target.value))} className="w-full h-2 bg-gray-200 rounded-lg appearance-none" /></div>
+                )}
+                <div className="flex gap-3 mb-4">
+                  <button onClick={() => setShowSpider(!showSpider)} className={`flex-1 py-3 rounded-xl font-medium ${showSpider ? 'bg-gray-100 text-gray-700' : 'bg-teal-500 text-white'}`}>{showSpider ? 'Hide' : 'Show'}</button>
+                  <button onClick={() => setView('relax')} className="flex-1 py-3 rounded-xl font-medium bg-blue-100 text-blue-700">Relax</button>
+                </div>
+                {showSpider && (
+                  <div className="border-t pt-4">
+                    <p className="text-xs text-gray-600 mb-2">How do you feel? (1=calm, 10=anxious)</p>
+                    <div className="flex gap-1 flex-wrap">{[1,2,3,4,5,6,7,8,9,10].map(n => (<button key={n} onClick={() => recordAnxiety(n)} className={`w-8 h-8 rounded-lg text-sm font-medium ${n<=3?'bg-green-100 text-green-700':n<=6?'bg-yellow-100 text-yellow-700':'bg-red-100 text-red-700'}`}>{n}</button>))}</div>
+                    <p className="text-xs text-gray-400 mt-2">Rate 1-3 to unlock next level</p>
+                  </div>
+                )}
+              </div>
+              <div className="bg-white rounded-xl p-3 shadow-sm">
+                <p className="text-xs text-gray-500 mb-2">Jump to level:</p>
+                <div className="grid grid-cols-5 gap-1">{exposureLevels.slice(0, 5).map(l => (<button key={l.level} onClick={() => { setLevel(l.level); setShowSpider(false); }} disabled={l.level > maxLevel} className={`py-1.5 rounded-lg text-xs font-medium ${level===l.level?'bg-teal-500 text-white':l.level<=maxLevel?'bg-gray-100 text-gray-700':'bg-gray-50 text-gray-300'}`}>{l.level}</button>))}</div>
+                <div className="grid grid-cols-5 gap-1 mt-1">{exposureLevels.slice(5, 10).map(l => (<button key={l.level} onClick={() => { setLevel(l.level); setShowSpider(false); }} disabled={l.level > maxLevel} className={`py-1.5 rounded-lg text-xs font-medium ${level===l.level?'bg-teal-500 text-white':l.level<=maxLevel?'bg-gray-100 text-gray-700':'bg-gray-50 text-gray-300'}`}>{l.level}</button>))}</div>
+              </div>
+              {showCongrats && (<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"><div className="bg-white rounded-2xl p-6 text-center mx-4"><div className="text-4xl mb-2">{level === totalLevels ? '🏆' : '🎉'}</div><h3 className="text-lg font-semibold text-gray-800">{level === totalLevels ? 'Congratulations!' : 'Level Up!'}</h3><p className="text-gray-500 text-sm">{level === totalLevels ? 'You completed all levels!' : `Moving to level ${level + 1}`}</p></div></div>)}
+            </div>
+          </div>
+        );
+      };
+
+      const RelaxMenu = () => (
+        <div className="min-h-screen bg-gradient-to-b from-purple-50 to-pink-50 p-5 safe-area-top safe-area-bottom">
+          <div className="max-w-sm mx-auto">
+            <button onClick={() => setView(sessionActive ? 'exposure' : 'home')} className="text-gray-500 mb-3 text-sm">← Back</button>
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">Relaxation</h2>
+            <div className="space-y-3">{relaxationTechniques.map(t => (<button key={t.id} onClick={() => { setTechnique(t.id); setView('technique'); }} className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center gap-3 text-left"><div className={`w-12 h-12 bg-gradient-to-br ${t.color} rounded-xl flex items-center justify-center text-xl`}>{t.icon}</div><span className="font-medium text-gray-800">{t.name}</span></button>))}</div>
+          </div>
+        </div>
+      );
+
+      const Technique = () => {
+        const t = relaxationTechniques.find(x => x.id === technique);
+        if (technique === 'breathing') {
+          const circleClass = breathPhase === 'inhale' ? 'breathe-in' : breathPhase === 'exhale' ? 'breathe-out' : breathPhase === 'hold' ? 'breathe-hold' : '';
+          const text = breathPhase === 'inhale' ? 'Breathe In...' : breathPhase === 'hold' ? 'Hold...' : breathPhase === 'exhale' ? 'Breathe Out...' : breathPhase === 'complete' ? 'Well Done! 🌟' : 'Press Start';
+          return (<div className={`min-h-screen bg-gradient-to-b ${t.bgColor} p-5 safe-area-top safe-area-bottom`}><div className="max-w-sm mx-auto text-center"><button onClick={() => { stopBreathing(); setView('relax'); }} className="text-gray-500 mb-3 text-sm block">← Back</button><h2 className="text-xl font-semibold text-gray-800 mb-6">{t.name}</h2><div className="relative w-48 h-48 mx-auto mb-6"><div className={`absolute inset-0 rounded-full bg-gradient-to-br ${t.color} ${circleClass}`} /><div className="absolute inset-0 flex items-center justify-center"><span className="text-white font-medium">{text}</span></div></div><p className="text-gray-500 mb-4">Breath {breathCount + 1} of 5</p>{breathPhase === 'idle' || breathPhase === 'complete' ? (<button onClick={startBreathing} className={`bg-gradient-to-r ${t.color} text-white py-3 px-8 rounded-xl font-medium`}>{breathPhase === 'complete' ? 'Again' : 'Start'}</button>) : (<button onClick={stopBreathing} className="bg-gray-200 text-gray-700 py-3 px-8 rounded-xl font-medium">Stop</button>)}</div></div>);
+        }
+        if (technique === 'grounding') {
+          const sense = groundingSenses[groundStep];
+          return (<div className={`min-h-screen bg-gradient-to-b ${t.bgColor} p-5 safe-area-top safe-area-bottom`}><div className="max-w-sm mx-auto text-center"><button onClick={() => { setGroundActive(false); setGroundStep(0); setView('relax'); }} className="text-gray-500 mb-3 text-sm block">← Back</button><h2 className="text-xl font-semibold text-gray-800 mb-4">{t.name}</h2>{!groundActive ? (<div className="bg-white rounded-2xl p-6 shadow-sm"><p className="text-gray-600 mb-4">Focus on your 5 senses.</p><button onClick={() => setGroundActive(true)} className={`bg-gradient-to-r ${t.color} text-white py-3 px-8 rounded-xl font-medium`}>Begin</button></div>) : (<div className="bg-white rounded-2xl p-6 shadow-sm"><div className={`${sense.color} inline-block px-4 py-2 rounded-full font-bold mb-4`}>{sense.count} {sense.sense}</div><p className="text-gray-700 mb-4">{sense.prompt}</p><div className="flex gap-1 justify-center mb-4">{groundingSenses.map((_, i) => <div key={i} className={`w-2 h-2 rounded-full ${i===groundStep?'bg-teal-500':i<groundStep?'bg-teal-200':'bg-gray-200'}`} />)}</div><button onClick={() => groundStep < 4 ? setGroundStep(groundStep + 1) : (setGroundActive(false), setGroundStep(0))} className={`bg-gradient-to-r ${t.color} text-white py-3 px-8 rounded-xl font-medium`}>{groundStep < 4 ? 'Next' : 'Done'}</button></div>)}</div></div>);
+        }
+        if (technique === 'muscle') {
+          const muscle = muscleGroups[muscleStep];
+          const instruction = musclePhase === 'tense' ? `TENSE: ${muscle?.instruction}` : musclePhase === 'release' ? 'RELEASE...' : musclePhase === 'rest' ? 'REST...' : musclePhase === 'complete' ? 'Done! 🌟' : 'Tense & release each muscle';
+          return (<div className={`min-h-screen bg-gradient-to-b ${t.bgColor} p-5 safe-area-top safe-area-bottom`}><div className="max-w-sm mx-auto text-center"><button onClick={() => { stopMuscle(); setView('relax'); }} className="text-gray-500 mb-3 text-sm block">← Back</button><h2 className="text-xl font-semibold text-gray-800 mb-4">{t.name}</h2><div className="bg-white rounded-2xl p-6 shadow-sm">{musclePhase !== 'idle' && musclePhase !== 'complete' && (<span className={`inline-block px-3 py-1 rounded-full text-sm font-bold mb-3 ${musclePhase==='tense'?'bg-red-100 text-red-700':musclePhase==='release'?'bg-yellow-100 text-yellow-700':'bg-green-100 text-green-700'}`}>{muscle?.name}</span>)}<p className="text-gray-700 mb-4">{instruction}</p>{musclePhase !== 'idle' && musclePhase !== 'complete' && (<div className="flex gap-1 justify-center mb-4">{muscleGroups.map((_, i) => <div key={i} className={`w-2 h-6 rounded ${i===muscleStep?'bg-orange-500':i<muscleStep?'bg-orange-200':'bg-gray-200'}`} />)}</div>)}{musclePhase === 'idle' || musclePhase === 'complete' ? (<button onClick={startMuscle} className={`bg-gradient-to-r ${t.color} text-white py-3 px-8 rounded-xl font-medium`}>{musclePhase === 'complete' ? 'Again' : 'Start'}</button>) : (<button onClick={stopMuscle} className="bg-gray-200 text-gray-700 py-3 px-8 rounded-xl font-medium">Stop</button>)}</div></div></div>);
+        }
+        if (technique === 'visualization') {
+          const scene = visualizationScenes[sceneIndex];
+          return (<div className={`min-h-screen bg-gradient-to-b ${t.bgColor} p-5 safe-area-top safe-area-bottom`}><div className="max-w-sm mx-auto text-center"><button onClick={() => setView('relax')} className="text-gray-500 mb-3 text-sm block">← Back</button><h2 className="text-xl font-semibold text-gray-800 mb-4">{t.name}</h2><div className="bg-white rounded-2xl p-6 shadow-sm mb-4"><div className="text-5xl mb-3 float-animation">{scene.emoji}</div><h3 className="font-medium text-gray-800 mb-2">{scene.name}</h3><p className="text-gray-600 text-sm">{scene.description}</p></div><div className="flex gap-3"><button onClick={() => setSceneIndex(sceneIndex === 0 ? 3 : sceneIndex - 1)} className="flex-1 bg-white py-3 rounded-xl text-gray-700">←</button><button onClick={() => setSceneIndex((sceneIndex + 1) % 4)} className={`flex-1 bg-gradient-to-r ${t.color} text-white py-3 rounded-xl`}>→</button></div></div></div>);
+        }
+        if (technique === 'affirmations') {
+          return (<div className={`min-h-screen bg-gradient-to-b ${t.bgColor} p-5 safe-area-top safe-area-bottom`}><div className="max-w-sm mx-auto text-center"><button onClick={() => setView('relax')} className="text-gray-500 mb-3 text-sm block">← Back</button><h2 className="text-xl font-semibold text-gray-800 mb-4">{t.name}</h2><div className="bg-white rounded-2xl p-6 shadow-sm mb-4 min-h-32 flex items-center justify-center"><p className="text-lg text-gray-700 font-medium pulse-gentle">"{affirmations[affirmIndex]}"</p></div><div className="flex gap-3"><button onClick={() => setAffirmIndex(affirmIndex === 0 ? affirmations.length - 1 : affirmIndex - 1)} className="flex-1 bg-white py-3 rounded-xl text-gray-700">←</button><button onClick={() => setAffirmIndex((affirmIndex + 1) % affirmations.length)} className={`flex-1 bg-gradient-to-r ${t.color} text-white py-3 rounded-xl`}>→</button></div></div></div>);
+        }
+        return null;
+      };
+
+      const Learn = () => (
+        <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50 p-5 safe-area-top safe-area-bottom">
+          <div className="max-w-sm mx-auto">
+            <button onClick={() => setView('home')} className="text-gray-500 mb-3 text-sm">← Back</button>
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">Spider Facts</h2>
+            <div className="bg-white rounded-2xl p-6 shadow-sm mb-4"><div className="text-3xl mb-3 text-center">📚</div><p className="text-gray-700 text-center">"{spiderFacts[factIndex]}"</p></div>
+            <div className="flex gap-3"><button onClick={() => setFactIndex(factIndex === 0 ? spiderFacts.length - 1 : factIndex - 1)} className="flex-1 bg-white py-3 rounded-xl text-gray-700">←</button><button onClick={() => setFactIndex((factIndex + 1) % spiderFacts.length)} className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white py-3 rounded-xl">→</button></div>
+            <p className="text-center text-xs text-gray-400 mt-3">{factIndex + 1} of {spiderFacts.length}</p>
+          </div>
+        </div>
+      );
+
+      const Progress = () => {
+        const reset = () => { if (confirm('Reset all progress?')) { setMaxLevel(1); setLevel(1); setRatings([]); try { localStorage.removeItem('ff_maxLevel'); localStorage.removeItem('ff_ratings'); } catch {} } };
+        return (
+          <div className="min-h-screen bg-gradient-to-b from-green-50 to-teal-50 p-5 safe-area-top safe-area-bottom">
+            <div className="max-w-sm mx-auto">
+              <button onClick={() => setView('home')} className="text-gray-500 mb-3 text-sm">← Back</button>
+              <h2 className="text-xl font-semibold text-gray-800 mb-4">Progress</h2>
+              <div className="bg-white rounded-2xl p-5 shadow-sm mb-4">
+                <div className="flex items-center gap-4 mb-3"><div className="w-14 h-14 bg-gradient-to-br from-teal-400 to-green-500 rounded-full flex items-center justify-center text-white text-xl font-bold">{maxLevel}</div><div><p className="font-medium text-gray-800">Level {maxLevel} of {totalLevels}</p><p className="text-sm text-gray-500">{exposureLevels[maxLevel - 1].name}</p></div></div>
+                <div className="h-2 bg-gray-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-r from-teal-400 to-green-500 rounded-full" style={{ width: `${(maxLevel / totalLevels) * 100}%` }} /></div>
+                <div className="mt-4 text-xs text-gray-500">
+                  <p className="mb-1">😊 Levels 1-4: Cartoons & emoji</p>
+                  <p className="mb-1">🖼️ Levels 5-8: Static images</p>
+                  <p>🎬 Levels 9-10: Videos</p>
+                </div>
+              </div>
+              <button onClick={reset} className="w-full bg-white text-red-500 py-3 rounded-xl text-sm border border-red-100">Reset Progress</button>
+            </div>
+          </div>
+        );
+      };
+
+      return (
+        <>{showInstall && <InstallBanner />}{view === 'home' && <Home />}{view === 'exposure' && <Exposure />}{view === 'relax' && <RelaxMenu />}{view === 'technique' && <Technique />}{view === 'learn' && <Learn />}{view === 'progress' && <Progress />}</>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
